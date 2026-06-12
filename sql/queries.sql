@@ -1,7 +1,8 @@
--- 1) List all products with category and stock
-SELECT p.product_id, p.product_name, c.category_name, p.unit_price, i.stock_qty
+-- 1) List all products with category, supplier, and stock
+SELECT p.product_id, p.product_name, c.category_name, s.supplier_name, p.unit_price, i.stock_qty
 FROM products p
 JOIN categories c ON c.category_id = p.category_id
+LEFT JOIN suppliers s ON s.supplier_id = p.supplier_id
 JOIN inventory i ON i.product_id = p.product_id
 ORDER BY p.product_id;
 

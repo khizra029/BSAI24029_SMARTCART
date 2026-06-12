@@ -26,15 +26,30 @@ CREATE TABLE categories (
     description VARCHAR(255)
 );
 
+CREATE TABLE suppliers (
+    supplier_id INT AUTO_INCREMENT PRIMARY KEY,
+    supplier_name VARCHAR(120) NOT NULL,
+    contact_person VARCHAR(100),
+    email VARCHAR(120),
+    phone VARCHAR(20),
+    address_line VARCHAR(200),
+    city VARCHAR(80),
+    country VARCHAR(80),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE products (
     product_id INT AUTO_INCREMENT PRIMARY KEY,
     category_id INT NOT NULL,
+    supplier_id INT,
     product_name VARCHAR(120) NOT NULL,
     description VARCHAR(255),
     unit_price DECIMAL(10,2) NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (category_id) REFERENCES categories(category_id),
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id),
     CONSTRAINT chk_products_price CHECK (unit_price >= 0)
 );
 
@@ -87,4 +102,29 @@ CREATE TABLE payments (
     CONSTRAINT chk_payments_method CHECK (payment_method IN ('card', 'bank_transfer', 'cash_on_delivery', 'wallet')),
     CONSTRAINT chk_payments_status CHECK (payment_status IN ('pending', 'completed', 'failed', 'refunded')),
     CONSTRAINT chk_payments_amount CHECK (amount_paid >= 0)
+);
+
+CREATE TABLE shopping_cart (
+    cart_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id),
+    CONSTRAINT uq_cart_customer_product UNIQUE (customer_id, product_id),
+    CONSTRAINT chk_cart_qty CHECK (quantity > 0)
+);
+
+CREATE TABLE reviews (
+    review_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    customer_id INT NOT NULL,
+    rating TINYINT NOT NULL,
+    review_text VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (product_id) REFERENCES products(product_id),
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    CONSTRAINT uq_review_customer_product UNIQUE (customer_id, product_id),
+    CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5)
 );
